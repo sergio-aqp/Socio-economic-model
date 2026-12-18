@@ -21,15 +21,21 @@ Used in the manuscript *Agent-based modelling of emergent neighbourhood morpholo
 
 Requirements: R with `foreign`, `dplyr`, `stringr`, `ggplot2`, `tidyr`; Python ≥ 3.8 for the conversion step. Reproducibility check (18 Dec 2026): running `main` unchanged with R 4.3.3 (with `options(warn = 1)` instead of `2`, so that a dplyr deprecation warning does not stop the run, and a UTF-8 locale) reproduces the paper's `years_dwsize.csv` exactly (1,248/1,248 rows). `sample()` results for a given seed differ before R 3.6.0.
 
-1. **Paths.** On `main`, the scripts call `setwd("U:/THESIS SCRIPTING/R/")` and read files under an `INPUT DATA/` prefix, which does not match this repository's layout. Until the path fix on `v2-revision` is merged, either edit the `setwd` line and the `INPUT DATA/` prefixes, or recreate that folder structure.
-2. **Data filtering (optional).** `Rscript DataFiltering.R` regenerates `FILTERED/` from the original INEI files. Skip it to use the filtered files provided.
-3. **Model.** `Rscript demo_eco_model.R`. The seed is fixed with `set.seed(229)`. Main outputs, written to `OUTPUTDATA/POST TABLES/`:
+1. **Data filtering (optional).** `Rscript DataFiltering.R` regenerates `FILTERED/` from the original INEI files, which are not included. Skip it to use the filtered files provided. (This script still uses the original `setwd` paths.)
+2. **Model (branch `v2-revision`).** From the repository root, with a UTF-8 locale:
+   ```
+   Rscript demo_eco_model.R [seed] [room_cost_2015]
+   ```
+   The seed defaults to 229 and the per-room cost to 7,468.95 PEN (2015). Outputs go to `OUTPUTDATA/seed_<seed>[_cost_<cost>]/`. The main ones, in `POST TABLES/`:
    - `years_dwsize.csv`: bedrooms per dwelling per year (the MARL input after conversion)
    - `fulltable_loans.csv`: the full household financial table
    - `mems_savs.csv`: members and savings per dwelling per year
+
+   On `main` (the paper version), the script instead uses `setwd("U:/THESIS SCRIPTING/R/")`, an `INPUT DATA/` prefix and `set.seed(229)`, and writes to `OUTPUTDATA/`.
+3. **Seeds and sensitivity.** For example, `for s in 1 2 3 4 5; do Rscript demo_eco_model.R $s; done`, or `Rscript demo_eco_model.R 229 5345.48` for the coast unit-value cost.
 4. **Conversion to the MARL input.**
    ```
-   python tools/convert_socio_to_marl.py "OUTPUTDATA/POST TABLES/years_dwsize.csv" final_soc_mod.csv --seed 229
+   python tools/convert_socio_to_marl.py "OUTPUTDATA/seed_229/POST TABLES/years_dwsize.csv" final_soc_mod.csv --seed 229
    ```
    Copy `final_soc_mod.csv` into the MARL pipeline's root folder (see `marl_release/INSTRUCTIONS.txt`).
 
