@@ -6,10 +6,25 @@ library(ggplot2)
 library(tidyr)
 #library(truncnorm)
 options(scipen = 999) # Avoid scientific notation
-set.seed(229)
 options(warn = 2) # Turn to 0 to continue with warnings
 
-setwd("U:/THESIS SCRIPTING/R/")
+#####
+# Run settings (v2-revision, P1 + S1)
+#####
+# Run from the repository root:  Rscript demo_eco_model.R [seed]
+# The seed defaults to 229, the value used for the submitted paper.
+args <- commandArgs(trailingOnly = TRUE)
+seed <- if (length(args) >= 1) as.integer(args[1]) else 229L
+set.seed(seed)
+
+# Inputs are read relative to the repository root; every output of this run
+# goes to OUTPUTDATA/seed_<seed>/ so that runs with different seeds never
+# overwrite each other, and the input folder FILTERED/ is never written to.
+in_dir <- "FILTERED"
+out_dir <- file.path("OUTPUTDATA", paste0("seed_", seed))
+for (d in c("POST TABLES", "PRE GRAPHS", "PROBS")) {
+  dir.create(file.path(out_dir, d), recursive = TRUE, showWarnings = FALSE)
+}
 
 #####
 # Useful functions
@@ -149,15 +164,15 @@ get_tpm <- function(in_df, var_nam, t0_t1){
 # GET PROBS FOR HH LEVEL TABLE
 #####
 # Import non panel filtered data
-filen <- list("INPUT DATA/FILTERED/NON-PANEL/SUMARIA_2015.Rds", 
-              "INPUT DATA/FILTERED/NON-PANEL/SUMARIA_2016.Rds",
-              "INPUT DATA/FILTERED/NON-PANEL/SUMARIA_2017.Rds", 
-              "INPUT DATA/FILTERED/NON-PANEL/SUMARIA_2018.Rds",
-              "INPUT DATA/FILTERED/NON-PANEL/SUMARIA_2019.Rds")
+filen <- list(paste0(in_dir, "/NON-PANEL/SUMARIA_2015.Rds"), 
+              paste0(in_dir, "/NON-PANEL/SUMARIA_2016.Rds"),
+              paste0(in_dir, "/NON-PANEL/SUMARIA_2017.Rds"), 
+              paste0(in_dir, "/NON-PANEL/SUMARIA_2018.Rds"),
+              paste0(in_dir, "/NON-PANEL/SUMARIA_2019.Rds"))
 filt <- lapply(filen, readRDS)
 
 # Import panel filtered data
-hhs <- readRDS(file="INPUT DATA/FILTERED/PANEL/sumaria-2015-2019-panel.Rds")
+hhs <- readRDS(file=paste0(in_dir, "/PANEL/sumaria-2015-2019-panel.Rds"))
 
 # (For non-panel data:)
 # (divide both among the respective means for SEL)
@@ -372,7 +387,7 @@ for (it in seq(1:length(cats_exp))){
   imc_df <- rbind(imc_df, abd_df)
 }
 
-write.csv(imc_df, "INPUT DATA/FILTERED/PROBS/INDV/inc_cuts.csv", 
+write.csv(imc_df, paste0(out_dir, "/PROBS/inc_cuts.csv"), 
           row.names=FALSE)
 
 # Save cuts for expenses
@@ -387,19 +402,19 @@ for (it in seq(1:length(cats_exp))){
   imd_df <- rbind(imd_df, abd_df)
 }
 
-write.csv(imd_df, "INPUT DATA/FILTERED/PROBS/INDV/exp_cuts.csv", 
+write.csv(imd_df, paste0(out_dir, "/PROBS/exp_cuts.csv"), 
           row.names=FALSE)
 
 # Dist income categories
-write.csv(prob_inc, "INPUT DATA/FILTERED/PROBS/INDV/INC_CAT_PROB.csv", 
+write.csv(prob_inc, paste0(out_dir, "/PROBS/INC_CAT_PROB.csv"), 
           row.names=FALSE)
 
 # Dist household members
-write.csv(prob_hmem, "INPUT DATA/FILTERED/PROBS/INDV/HH_MEM_PROBS.csv", 
+write.csv(prob_hmem, paste0(out_dir, "/PROBS/HH_MEM_PROBS.csv"), 
           row.names=FALSE)
 
 # Distribution probs for expenses by income category
-write.csv(exp_pr, "INPUT DATA/FILTERED/PROBS/INDV/EXP_CAT_PROB.csv", 
+write.csv(exp_pr, paste0(out_dir, "/PROBS/EXP_CAT_PROB.csv"), 
           row.names=FALSE)
 
 # Transition probs for income classes
@@ -409,7 +424,7 @@ for (it in seq(1:length(inc_tpms))){
 
 full_tpmic <- bind_rows(inc_tpms)
 
-write.csv(full_tpmic, "INPUT DATA/FILTERED/PROBS/INDV/INC_TRS_PROBS.csv", 
+write.csv(full_tpmic, paste0(out_dir, "/PROBS/INC_TRS_PROBS.csv"), 
           row.names=FALSE)
 
 # Summary
@@ -429,19 +444,19 @@ write.csv(full_tpmic, "INPUT DATA/FILTERED/PROBS/INDV/INC_TRS_PROBS.csv",
 # GET PROBS FOR INDIVIDUAL LEVEL DATA
 #####
 # Import filtered module 500 non panel
-ind_dta <- readRDS(file="INPUT DATA/FILTERED/NON-PANEL/Enaho01A-2015-500.Rds")
+ind_dta <- readRDS(file=paste0(in_dir, "/NON-PANEL/Enaho01A-2015-500.Rds"))
 
 # Import filtered module 200 non panel
-genage_dta <- readRDS("INPUT DATA/FILTERED/NON-PANEL/Enaho01-2015-200.Rds")
+genage_dta <- readRDS(paste0(in_dir, "/NON-PANEL/Enaho01-2015-200.Rds"))
 
 # Import module 500 filtered panel data
-igen_dta <- readRDS("INPUT DATA/FILTERED/PANEL/enaho01-2015-2019-500-panel_01.Rds")
+igen_dta <- readRDS(paste0(in_dir, "/PANEL/enaho01-2015-2019-500-panel_01.Rds"))
 
 # Import module 200 filtered panel data
-my_indv <- readRDS("INPUT DATA/FILTERED/PANEL/enaho01-2015-2019-200-panel.Rds")
+my_indv <- readRDS(paste0(in_dir, "/PANEL/enaho01-2015-2019-200-panel.Rds"))
 
 # (import birth dist probs)
-birth_dta <- read.csv("INPUT DATA/FILTERED/NOT ENAHO/ENDES/projected_children_agecat.csv")
+birth_dta <- read.csv(paste0(in_dir, "/NOT ENAHO/ENDES/projected_children_agecat.csv"))
 # adapt birth distribution probs
 birth_dta$Num_child <- ifelse(birth_dta$Num_child == "5+", "5", birth_dta$Num_child)
 birth_dta$Num_child <- as.numeric(birth_dta$Num_child)
@@ -451,7 +466,7 @@ thisy_brths <- birth_dta[birth_dta$Year == 2015,]
 
 
 # (import transition births)
-rel_birth <- read.csv("INPUT DATA/FILTERED/NOT ENAHO/ENDES/add_children_prbs.csv")
+rel_birth <- read.csv(paste0(in_dir, "/NOT ENAHO/ENDES/add_children_prbs.csv"))
 # adapt rel birth trans probs
 rel_birth$Num_child <- ifelse(rel_birth$Num_child == "5+", 
                               "5", rel_birth$Num_child)
@@ -460,7 +475,7 @@ rel_birth$Age_cat_z <- rel_birth$Age_cat_w + 3
 
 
 # (Import death probs)
-death_dta <- read.csv("INPUT DATA/FILTERED/NOT ENAHO/LIVE_DEATH/DEATH_PROBS_l.csv")
+death_dta <- read.csv(paste0(in_dir, "/NOT ENAHO/LIVE_DEATH/DEATH_PROBS_l.csv"))
 # adapt death event probs
 death_dta$Gender <- ifelse(death_dta$Gender == "Female", "mujer", "hombre")
 death_dta$Gender <- as.factor(death_dta$Gender)
@@ -670,40 +685,40 @@ xy_df$prob <- xy_df$count_left/xy_df$tot_count
 
 # Save probability tables as csv files
 # Gender no chief
-write.csv(gen_pr, "INPUT DATA/FILTERED/PROBS/INDV/GENDER_NOCHIEF.csv", 
+write.csv(gen_pr, paste0(out_dir, "/PROBS/GENDER_NOCHIEF.csv"), 
           row.names=FALSE)
 
 # Gender chief
-write.csv(gen_ch, "INPUT DATA/FILTERED/PROBS/INDV/GENDER_CHIEF.csv", 
+write.csv(gen_ch, paste0(out_dir, "/PROBS/GENDER_CHIEF.csv"), 
           row.names=FALSE)
 
 # age category probability distribution for chief male
-write.csv(ag_ch_m, "INPUT DATA/FILTERED/PROBS/INDV/AGEC_CHIEF_MALE.csv", 
+write.csv(ag_ch_m, paste0(out_dir, "/PROBS/AGEC_CHIEF_MALE.csv"), 
           row.names=FALSE)
 # age category probability distribution for chief female
-write.csv(ag_ch_f, "INPUT DATA/FILTERED/PROBS/INDV/AGEC_CHIEF_FMALE.csv", 
+write.csv(ag_ch_f, paste0(out_dir, "/PROBS/AGEC_CHIEF_FMALE.csv"), 
           row.names=FALSE)
 
 # age category probability distribution for non chief male
-write.csv(ag_nc_m, "INPUT DATA/FILTERED/PROBS/INDV/AGEC_NCHIEF_MALE.csv", 
+write.csv(ag_nc_m, paste0(out_dir, "/PROBS/AGEC_NCHIEF_MALE.csv"), 
           row.names=FALSE)
 
 # age category probability distribution for non chief female
-write.csv(ag_nc_f, "INPUT DATA/FILTERED/PROBS/INDV/AGEC_NCHIEF_FMALE.csv", 
+write.csv(ag_nc_f, paste0(out_dir, "/PROBS/AGEC_NCHIEF_FMALE.csv"), 
           row.names=FALSE)
 
 # probability of being an income generator by age, gender and role
 my_charsw <- spread(my_chars, age_c, probs)
 
-write.csv(my_charsw, "INPUT DATA/FILTERED/PROBS/INDV/YES_INC_GEN.csv", 
+write.csv(my_charsw, paste0(out_dir, "/PROBS/YES_INC_GEN.csv"), 
           row.names=FALSE)
 
 # transition probability for income generation category
-write.csv(my_tchar, "INPUT DATA/FILTERED/PROBS/INDV/INC_GEN_TRANS.csv", 
+write.csv(my_tchar, paste0(out_dir, "/PROBS/INC_GEN_TRANS.csv"), 
           row.names=FALSE)
 
 # probability of moving out by age category and gender
-write.csv(xy_df, "INPUT DATA/FILTERED/PROBS/INDV/MOVEOUT_PROBS.csv", 
+write.csv(xy_df, paste0(out_dir, "/PROBS/MOVEOUT_PROBS.csv"), 
           row.names=FALSE)
 
 # Summary
@@ -746,7 +761,7 @@ my_agents$SEL <- sample(SELs, total_ag, replace = T,
                         prob = c(sel_b, sel_c, sel_d))
 
 # Export IDs + SELs
-write.csv(my_agents, "OUTPUTDATA/POST TABLES/idsANDsels.csv", 
+write.csv(my_agents, paste0(out_dir, "/POST TABLES/idsANDsels.csv"), 
           row.names=FALSE)
 
 # (Apply distribution probs to synthetic data to have categorical state at t0)
@@ -1581,7 +1596,7 @@ only_mem <- full_df[,only_mem_nms]
 
 mems_pop <- only_mem %>%
   group_by(ID) %>%
-  summarise(across(c(paste("hhmem", 0:25, sep = "_")), sum, na.rm = T))
+  summarise(across(c(paste("hhmem", 0:25, sep = "_")), ~ sum(.x, na.rm = TRUE)))
 
 mems_long <- gather(mems_pop, year_, members, hhmem_0:hhmem_25, factor_key=TRUE)
 mems_long$year_ <- as.character(mems_long$year_)
@@ -1598,7 +1613,7 @@ only_igs <- full_df[,only_igs_nms]
 
 igs_pop <- only_igs %>%
   group_by(ID) %>%
-  summarise(across(c(paste("inc_gen", 0:25, sep = "_")), sum, na.rm = T))
+  summarise(across(c(paste("inc_gen", 0:25, sep = "_")), ~ sum(.x, na.rm = TRUE)))
 
 igs_long <- gather(igs_pop, year_, income_g, inc_gen_0:inc_gen_25, factor_key=TRUE)
 igs_long$year_ <- as.character(igs_long$year_)
@@ -1668,7 +1683,7 @@ sel_out_lg <- sel_out_lg[,c("ID", "year", "savings")]
 mems_savs_long <- merge(mems_long, sel_out_lg)
 
 # Finally save as csv
-write.csv(mems_savs_long, "OUTPUTDATA/POST TABLES/mems_savs.csv", 
+write.csv(mems_savs_long, paste0(out_dir, "/POST TABLES/mems_savs.csv"), 
           row.names=FALSE)
 
 # The other model inputs the number of rooms
@@ -1888,7 +1903,7 @@ for (i in 1:nr_yrs){
 # Export test result for loans in CSV
 #####
 # Export the full table
-write.csv(full_sim, "OUTPUTDATA/POST TABLES/fulltable_loans.csv", 
+write.csv(full_sim, paste0(out_dir, "/POST TABLES/fulltable_loans.csv"), 
           row.names=FALSE)
 
 # Select relevant variables
@@ -1904,7 +1919,7 @@ f_sim_long$year <- as.numeric(sub(".*([A-Za-z]+_[A-Za-z]+_)", "\\2",
 f_sim_long <- f_sim_long[,c("ID", "year", "dw_size")]
 
 # Save as csv
-write.csv(f_sim_long, "OUTPUTDATA/POST TABLES/years_dwsize.csv", 
+write.csv(f_sim_long, paste0(out_dir, "/POST TABLES/years_dwsize.csv"), 
           row.names=FALSE)
 
 #####
@@ -1935,7 +1950,7 @@ incexp_proj <- merge(lng_predinc, lng_predexp)
 names(incexp_proj) <- c("Year", "SEL", "avg_incpg", "avg_exppc")
 
 # Make sure the strings for line categories are the same in the aes and scale_linetype
-jpeg(file="OUTPUTDATA/PRE GRAPHS/PROJ_INCEXP.jpeg", 
+jpeg(file=paste0(out_dir, "/PRE GRAPHS/PROJ_INCEXP.jpeg"), 
      width=plt_w, height=plt_h, res = plt_res)
 ggplot(data=incexp_proj, 
        aes(x=Year, y=avg_incpg, group=SEL, color = SEL, linetype = "Average rel. Inc.")) +
@@ -1961,7 +1976,7 @@ matplot(t(drop_id[,names(drop_id) %in% inc_vars]),type="l")
 vars_sel <- paste("dw_size", 0:25, sep = "_")
 my_ag2 <- full_sim[,vars_sel]
 
-jpeg(file = "dw_size.jpeg", width = plt_w, height = plt_h, res = plt_res)
+jpeg(file = paste0(out_dir, "/PRE GRAPHS/dw_size.jpeg"), width = plt_w, height = plt_h, res = plt_res)
 matplot(t(my_ag2),type="l", xlab="Years",ylab="Number of Bedrooms", 
              main="Number of bedrooms per dwelling")
 dev.off()
@@ -1971,7 +1986,7 @@ dev.off()
 vars_sel <- paste("loan_tp", 0:25, sep = "_")
 my_ag3 <- full_sim[,vars_sel] # negative agents are 8, 9
 
-jpeg(file = "acc_debt.jpeg", width = plt_w, height = plt_h, res = plt_res)
+jpeg(file = paste0(out_dir, "/PRE GRAPHS/acc_debt.jpeg"), width = plt_w, height = plt_h, res = plt_res)
 matplot(t(my_ag3),type="l", xlab="Years",ylab="Accumulated debt (in PEN)", 
         main="Accumulated debt per agent")
 dev.off()
@@ -1980,7 +1995,7 @@ dev.off()
 vars_sel <- paste("savings", 0:25, sep = "_")
 my_ag4 <- full_sim[,vars_sel]
 
-jpeg(file = "acc_savings.jpeg", width = plt_w, height = plt_h, res = plt_res)
+jpeg(file = paste0(out_dir, "/PRE GRAPHS/acc_savings.jpeg"), width = plt_w, height = plt_h, res = plt_res)
 matplot(t(my_ag4),type="l", xlab="Years",ylab="Accumulated savings (in PEN)", 
         main="Accumulated savings per agent")
 dev.off()
@@ -1989,7 +2004,7 @@ dev.off()
 vars_sel <- paste("occ_rat", 1:25, sep = "_")
 my_ag5 <- full_sim[,vars_sel]
 
-jpeg(file = "ind_occupancy_ratios.jpeg", width = plt_w, height = plt_h, res = plt_res)
+jpeg(file = paste0(out_dir, "/PRE GRAPHS/ind_occupancy_ratios.jpeg"), width = plt_w, height = plt_h, res = plt_res)
 matplot(t(my_ag5),type="l", xlab="Years",ylab="Occupancy ratios (in rooms/people)", 
         main="Occupancy ratios per dwelling")
 dev.off()
@@ -2009,7 +2024,7 @@ for (i in 1:25){
 
 all_cnt <- all_cnt[all_cnt$cnt != 0,]
 
-jpeg(file = "need_evolution.jpeg", width = plt_w, height = plt_h, res = plt_res)
+jpeg(file = paste0(out_dir, "/PRE GRAPHS/need_evolution.jpeg"), width = plt_w, height = plt_h, res = plt_res)
 ggplot(all_cnt, aes(year, cats)) +
   geom_point(data = all_cnt, aes(size = cnt), colour = "red") + 
   xlab("Year") + ylab("Categories") + ggtitle("Evolution of the 'need' categories") +
@@ -2040,7 +2055,7 @@ for (i in 1:26){
   }
 }
 
-jpeg(file = "Average_rooms_sel.jpeg", width = plt_w, height = plt_h, res = plt_res)
+jpeg(file = paste0(out_dir, "/PRE GRAPHS/Average_rooms_sel.jpeg"), width = plt_w, height = plt_h, res = plt_res)
 ggplot(all_szs, aes(year, avg)) +
   geom_line(data = all_szs, aes(colour = SEL)) + 
   xlab("Year") + ylab("Average rooms") + ggtitle("Average number of rooms by socio economic level")
@@ -2071,7 +2086,7 @@ for (i in 1:25){
   }
 }
 
-jpeg(file = "Average_occupancy_sel.jpeg", width = plt_w, height = plt_h, res = plt_res)
+jpeg(file = paste0(out_dir, "/PRE GRAPHS/Average_occupancy_sel.jpeg"), width = plt_w, height = plt_h, res = plt_res)
 ggplot(all_szs, aes(year, avg)) +
   geom_line(data = all_szs, aes(colour = SEL)) + 
   xlab("Year") + ylab("Occupancy ratio (rooms/people)") +
@@ -2100,7 +2115,7 @@ for (i in 1:25){
   }
 }
 
-jpeg(file = "Average_debt_sel.jpeg", width = plt_w, height = plt_h, res = plt_res)
+jpeg(file = paste0(out_dir, "/PRE GRAPHS/Average_debt_sel.jpeg"), width = plt_w, height = plt_h, res = plt_res)
 ggplot(all_dbt, aes(year, avg)) +
   geom_line(data = all_dbt, aes(colour = SEL)) + 
   xlab("Year") + ylab("Average Accumulated debt (PEN)") +
@@ -2128,7 +2143,7 @@ for (i in 1:25){
   }
 }
 
-jpeg(file = "Average_accsavs_sel.jpeg", width = plt_w, height = plt_h, res = plt_res)
+jpeg(file = paste0(out_dir, "/PRE GRAPHS/Average_accsavs_sel.jpeg"), width = plt_w, height = plt_h, res = plt_res)
 ggplot(all_sav, aes(year, avg)) +
   geom_line(data = all_sav, aes(colour = SEL))+ 
   xlab("Year") + ylab("Average Accumulated savings (PEN)") +
@@ -2162,7 +2177,7 @@ for (i in 1:25){
 
 sum(a_hm$hhmem_25)
 
-jpeg(file="OUTPUTDATA/PRE GRAPHS/out_avg_members_sel.jpeg", 
+jpeg(file=paste0(out_dir, "/PRE GRAPHS/out_avg_members_sel.jpeg"), 
      width=plt_w, height=plt_h, res = plt_res)
 ggplot(all_hm, aes(year, avg)) +
   geom_line(data = all_hm, aes(colour = SEL))+
@@ -2236,7 +2251,7 @@ for (i in 1:25){
   }
 }
 
-jpeg(file="OUTPUTDATA/PRE GRAPHS/out_ratio_incgens_sel.jpeg", 
+jpeg(file=paste0(out_dir, "/PRE GRAPHS/out_ratio_incgens_sel.jpeg"), 
      width=plt_w, height=plt_h, res = plt_res)
 ggplot(all_rat, aes(year, avg)) +
   geom_line(data = all_rat, aes(colour = SEL))+
@@ -2267,7 +2282,7 @@ for (i in 1:25){
   }
 }
 
-jpeg(file="OUTPUTDATA/PRE GRAPHS/out_yearly_savings_sel.jpeg", 
+jpeg(file=paste0(out_dir, "/PRE GRAPHS/out_yearly_savings_sel.jpeg"), 
      width=plt_w, height=plt_h, res = plt_res)
 ggplot(all_sv, aes(year, avg)) +
   geom_line(data = all_sv, aes(colour = SEL))+
@@ -2307,7 +2322,7 @@ names(pir_t25) <- pir_vars
 pir_t25$gender <- ifelse(pir_t25$gender == "hombre", "Male", "Female")
 
 # t0
-jpeg(file="OUTPUTDATA/PRE GRAPHS/out_pyr_t0.jpeg", 
+jpeg(file=paste0(out_dir, "/PRE GRAPHS/out_pyr_t0.jpeg"), 
      width=plt_w, height=plt_h, res = plt_res)
 pir_t0 %>% mutate(
   count = ifelse(gender == "Male", count*(-1),
@@ -2349,7 +2364,7 @@ pir_t20 %>% mutate(
        y = "Population") +
   guides(fill=guide_legend(title="Gender"))
 
-jpeg(file="OUTPUTDATA/PRE GRAPHS/out_pyr_t25.jpeg", 
+jpeg(file=paste0(out_dir, "/PRE GRAPHS/out_pyr_t25.jpeg"), 
      width=plt_w, height=plt_h, res = plt_res)
 pir_t25 %>% mutate(
   count = ifelse(gender == "Male", count*(-1),
@@ -2384,7 +2399,7 @@ for (ss in seq(SELs)){
   }
 }
 
-jpeg(file="OUTPUTDATA/PRE GRAPHS/out_popevol_sel.jpeg", 
+jpeg(file=paste0(out_dir, "/PRE GRAPHS/out_popevol_sel.jpeg"), 
      width=plt_w, height=plt_h, res = plt_res)
 ggplot(pop_ysel, aes(Year, Pop)) +
   geom_line(data = pop_ysel, aes(colour = SEL))+
@@ -2406,7 +2421,7 @@ to_inc_long <- gather(to_incomecl, Year, Income_Cat,
 to_inc_long$year <- as.numeric(sub(".*([A-Za-z]+_[A-Za-z]+_)", "\\2", 
                                    to_inc_long$Year))
 
-jpeg(file="OUTPUTDATA/PRE GRAPHS/out_incomecat_sel.jpeg", 
+jpeg(file=paste0(out_dir, "/PRE GRAPHS/out_incomecat_sel.jpeg"), 
      width=plt_w, height=plt_h, res = plt_res)
 ggplot(to_inc_long, aes(year, Income_Cat)) +
   geom_point(aes(colour = SEL))+
