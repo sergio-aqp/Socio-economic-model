@@ -19,7 +19,7 @@ Used in the manuscript *Agent-based modelling of emergent neighbourhood morpholo
 
 ## How to run
 
-Requirements: R with `foreign`, `dplyr`, `stringr`, `ggplot2`, `tidyr`; Python ≥ 3.8 for the conversion step. The R version used for the submitted paper has not been recorded yet. It matters, because `sample()` results for a given seed changed in R 3.6.0.
+Requirements: R with `foreign`, `dplyr`, `stringr`, `ggplot2`, `tidyr`; Python ≥ 3.8 for the conversion step. Reproducibility check (18 Dec 2026): running `main` unchanged with R 4.3.3 (with `options(warn = 1)` instead of `2`, so that a dplyr deprecation warning does not stop the run, and a UTF-8 locale) reproduces the paper's `years_dwsize.csv` exactly (1,248/1,248 rows). `sample()` results for a given seed differ before R 3.6.0.
 
 1. **Paths.** On `main`, the scripts call `setwd("U:/THESIS SCRIPTING/R/")` and read files under an `INPUT DATA/` prefix, which does not match this repository's layout. Until the path fix on `v2-revision` is merged, either edit the `setwd` line and the `INPUT DATA/` prefixes, or recreate that folder structure.
 2. **Data filtering (optional).** `Rscript DataFiltering.R` regenerates `FILTERED/` from the original INEI files. Skip it to use the filtered files provided.
