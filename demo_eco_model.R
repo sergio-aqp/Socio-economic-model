@@ -1800,17 +1800,13 @@ for (i in 1:nr_yrs){
   #full_sim[[loan_tp_tn]])
   
   # Repay existing debt when positive savings according to max investment ratio
-  full_sim[[acc_savs_tn]] <- ifelse(full_sim[[acc_savs_tn]] > 0 & 
-                                      full_sim[[loan_tp_tn]] > 0, 
-                                    ifelse(full_sim[[acc_savs_tn]] * invs_max >= full_sim[[loan_tp_tn]], 
-                                           (full_sim[[acc_savs_tn]] * invs_max) - full_sim[[loan_tp_tn]], 
-                                           0), full_sim[[acc_savs_tn]])
-  
-  full_sim[[loan_tp_tn]] <- ifelse(full_sim[[acc_savs_1tn]] + full_sim[[savs_tn]] > 0 & 
-                                     full_sim[[loan_tp_tn]] > 0, 
-                                   ifelse((full_sim[[acc_savs_1tn]] + full_sim[[savs_tn]]) * invs_max >= full_sim[[loan_tp_tn]], 
-                                          0, full_sim[[loan_tp_tn]] - ((full_sim[[acc_savs_1tn]] + full_sim[[savs_tn]]) * invs_max)),
-                                   full_sim[[loan_tp_tn]])
+  # v2 D2: repay debt from accumulated savings, up to the investment cap.
+  # Previously savings became 0.6*savings - debt (or 0) while the debt fell by
+  # at most 0.6*savings, so 40% of savings vanished in every year with debt.
+  repay <- ifelse(full_sim[[acc_savs_tn]] > 0 & full_sim[[loan_tp_tn]] > 0,
+                  pmin(full_sim[[loan_tp_tn]], full_sim[[acc_savs_tn]] * invs_max), 0)
+  full_sim[[acc_savs_tn]] <- full_sim[[acc_savs_tn]] - repay
+  full_sim[[loan_tp_tn]] <- full_sim[[loan_tp_tn]] - repay
   
   
   #full_sim[[acc_yrpy_tn]] <- ifelse(full_sim[[loan_tp_tn]] < 1, 
