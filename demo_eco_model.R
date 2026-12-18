@@ -1098,7 +1098,7 @@ for (year in 1:nr_yrs){
       
       # Move out?
       opts_mout <- c("NO", "YES")
-      stay_prob <- 1 - my_pr_die
+      stay_prob <- 1 - my_pr_mout  # v2 D4: was 1 - my_pr_die
       all_pmo <- c(stay_prob, my_pr_mout)
       
       moutcome <- sample(opts_mout, 1, replace = T, prob = all_pmo)
