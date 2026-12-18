@@ -170,9 +170,15 @@ filen <- list(paste0(in_dir, "/NON-PANEL/SUMARIA_2015.Rds"),
               paste0(in_dir, "/NON-PANEL/SUMARIA_2018.Rds"),
               paste0(in_dir, "/NON-PANEL/SUMARIA_2019.Rds"))
 filt <- lapply(filen, readRDS)
+# v2 D6: households with no income earner have income per earner = income/0
+# (Inf, or NaN when income is also 0). Inf fell into the top relative-income
+# category; treat both as missing instead.
+filt <- lapply(filt, function(x) {x$INCOME_PG[!is.finite(x$INCOME_PG)] <- NA; x})
 
 # Import panel filtered data
 hhs <- readRDS(file=paste0(in_dir, "/PANEL/sumaria-2015-2019-panel.Rds"))
+hhs$INCOME_PG_15[!is.finite(hhs$INCOME_PG_15)] <- NA  # v2 D6
+hhs$INCOME_PG_16[!is.finite(hhs$INCOME_PG_16)] <- NA  # v2 D6
 
 # (For non-panel data:)
 # (divide both among the respective means for SEL)
