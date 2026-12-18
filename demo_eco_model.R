@@ -382,7 +382,7 @@ names(imc_df) <- c("cuts", "SEL")
 for (it in seq(1:length(cats_exp))){
   abd_df <- as.data.frame(matrix(ncol = 2, nrow = 6))
   names(abd_df) <- c("cuts", "SEL")
-  abd_df$cuts <- cats_exp[[it]]
+  abd_df$cuts <- cats_inc[[it]]  # v2 D5: was cats_exp
   abd_df$SEL <- it
   imc_df <- rbind(imc_df, abd_df)
 }
