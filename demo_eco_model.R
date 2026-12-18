@@ -1863,26 +1863,23 @@ for (i in 1:nr_yrs){
                                     full_sim[[acc_savs_tn]])
   
   # Determine loan-based construction activity
-  full_sim[[dwsize_tn]] <- ifelse(full_sim[[bld_cap_tn]] == "False" &
-                                     full_sim[[need_tn]] == "Urgent" &
-                                    full_sim[[acc_savs_tn]] > 0 &
-                                    (full_sim[[acc_savs_tn]] * invs_max) + # investment capacity
-                                    full_sim[[rpy_cp_tn]] >=  # debt capacity
-                                     full_sim[[bld_cost_tn]], # building cost
-                                   full_sim[[dwsize_1tn]] + 1, # Build one room
-                                   full_sim[[dwsize_tn]]) # else, keep previous value
-  
-  # Add loan amount record to those that have asked for it
-  full_sim[[loan_tp_tn]] <- ifelse(full_sim[[bld_cap_tn]] == "False" &
-                                      full_sim[[need_tn]] == "Urgent" &
-                                     full_sim[[acc_savs_tn]] > 0 &
-                                     (full_sim[[acc_savs_tn]] * invs_max) + # investment capacity
-                                     full_sim[[rpy_cp_tn]] >=  # debt capacity
-                                     full_sim[[bld_cost_tn]], # building cost
-                                    full_sim[[loan_tp_tn]] + # previous debts
-                                      (full_sim[[bld_cost_tn]] - 
-                                         (full_sim[[acc_savs_tn]]*invs_max)), # Loan as much as needed
-                                    full_sim[[loan_tp_tn]]) # Keep previous value if false
+  # v2 D3: loan-financed construction. The household contributes
+  # invs_max * savings and borrows the rest. Previously its own contribution
+  # was never deducted from savings.
+  loan_build <- full_sim[[bld_cap_tn]] == "False" &
+    full_sim[[need_tn]] == "Urgent" &
+    full_sim[[acc_savs_tn]] > 0 &
+    (full_sim[[acc_savs_tn]] * invs_max) + # investment capacity
+    full_sim[[rpy_cp_tn]] >=  # debt capacity
+    full_sim[[bld_cost_tn]] # building cost
+  own_contrib <- full_sim[[acc_savs_tn]] * invs_max
+  full_sim[[dwsize_tn]] <- ifelse(loan_build, full_sim[[dwsize_1tn]] + 1,
+                                  full_sim[[dwsize_tn]])
+  full_sim[[loan_tp_tn]] <- ifelse(loan_build, full_sim[[loan_tp_tn]] +
+                                     (full_sim[[bld_cost_tn]] - own_contrib),
+                                   full_sim[[loan_tp_tn]])
+  full_sim[[acc_savs_tn]] <- ifelse(loan_build, full_sim[[acc_savs_tn]] - own_contrib,
+                                    full_sim[[acc_savs_tn]])
   
   # Add current annual repayment to accumulated annual repayments
   #full_sim[[acc_yrpy_tn]] <- ifelse(full_sim[[bld_cap_tn]] == "False" &
