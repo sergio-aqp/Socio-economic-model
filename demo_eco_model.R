@@ -1010,6 +1010,9 @@ state_0 <- my_members
 thisy_death <- death_dta[death_dta$Year == 2019,]
 
 # SIMULATE
+# v2 C4: dwellings that receive a new household in each simulated year
+turnover_ids <- vector("list", nr_yrs)
+
 for (year in 1:nr_yrs){
   # Filter relative births data for this year of simulation
   thisy_rbrt <- rel_birth[rel_birth$Year == year + 2014,]
@@ -1210,6 +1213,9 @@ for (year in 1:nr_yrs){
     empty_dw2 <- as.numeric(empty_dw2)
   }
   
+  # v2 C4: record dwellings whose household is replaced this year
+  turnover_ids[[year]] <- if (length(empty_dw2) > 0) empty_dw2 else numeric(0)
+
   # Check if women gives birth
   st_0_fec <- state_0[state_0$gender == "mujer" & 
                        as.numeric(as.character(state_0[[thisy_agecv]])) > 3 &
@@ -1781,6 +1787,13 @@ for (i in 1:nr_yrs){
   
   # Update accumulated savings
   full_sim[[acc_savs_tn]] <- full_sim[[acc_savs_1tn]] + full_sim[[savs_tn]]
+
+  # v2 C4: a household moving into an emptied dwelling starts with no debt and
+  # only its own savings of this year (it no longer inherits the previous
+  # household's accumulated savings and debt). The dwelling size is kept.
+  new_hh <- full_sim$ID %in% turnover_ids[[i]]
+  full_sim[[acc_savs_tn]][new_hh] <- full_sim[[savs_tn]][new_hh]
+  full_sim[[loan_tp_tn]][new_hh] <- 0
   
   # Model gets
   # occupancy ratio
