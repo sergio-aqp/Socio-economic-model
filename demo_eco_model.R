@@ -2437,6 +2437,9 @@ selected_ag <- c(selected_ag, "SEL")
 to_incomecl <- my_agents[,selected_ag]
 to_incomecl$Inc_cat_0 <- as.factor(to_incomecl$Inc_cat_0)
 
+# v2: factors with different level sets cannot be stacked without a warning
+# (an error under warn = 2); stack them as character
+to_incomecl[] <- lapply(to_incomecl, function(x) if (is.factor(x)) as.character(x) else x)
 to_inc_long <- gather(to_incomecl, Year, Income_Cat, 
                       Inc_cat_0:Inc_cat_25, factor_key=TRUE)
 to_inc_long$year <- as.numeric(sub(".*([A-Za-z]+_[A-Za-z]+_)", "\\2", 
