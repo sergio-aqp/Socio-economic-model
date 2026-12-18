@@ -11,7 +11,7 @@ options(warn = 2) # Turn to 0 to continue with warnings
 #####
 # Run settings (v2-revision, P1 + S1)
 #####
-# Run from the repository root:  Rscript demo_eco_model.R [seed]
+# Run from the repository root:  Rscript demo_eco_model.R [seed] [cost_2015]
 # The seed defaults to 229, the value used for the submitted paper.
 args <- commandArgs(trailingOnly = TRUE)
 seed <- if (length(args) >= 1) as.integer(args[1]) else 229L
@@ -21,7 +21,8 @@ set.seed(seed)
 # goes to OUTPUTDATA/seed_<seed>/ so that runs with different seeds never
 # overwrite each other, and the input folder FILTERED/ is never written to.
 in_dir <- "FILTERED"
-out_dir <- file.path("OUTPUTDATA", paste0("seed_", seed))
+out_dir <- file.path("OUTPUTDATA", paste0("seed_", seed,
+                     if (length(args) >= 2) paste0("_cost_", args[2]) else ""))
 for (d in c("POST TABLES", "PRE GRAPHS", "PROBS")) {
   dir.create(file.path(out_dir, d), recursive = TRUE, showWarnings = FALSE)
 }
@@ -1734,7 +1735,12 @@ f_outcome$acc_rpy_0 <- 0
 #f_outcome$bld_cst_0 <- 5345.48 # Coast 2015
 #f_outcome$bld_cst_0 <- 5271.58 # Highlands 2015
 #f_outcome$bld_cst_0 <- 6148.75 # Amazon 2015
-f_outcome$bld_cst_0 <- 10120 # Check annex
+#f_outcome$bld_cst_0 <- 10120 # Paper version (main): see FILTERED/BUILDINGCOSTS/ROOM_COST_v2.md
+# v2 C1: per-room cost (one 2.7 x 2.7 m module), PEN 2015, derived in
+# FILTERED/BUILDINGCOSTS/ROOM_COST_v2.md. Optional 2nd argument overrides it
+# for sensitivity runs:  Rscript demo_eco_model.R <seed> <cost_2015>
+room_cost_2015 <- if (length(args) >= 2) as.numeric(args[2]) else 7468.95
+f_outcome$bld_cst_0 <- room_cost_2015
 
 #inflt <- 0.05 # Legacy setting
 inflt <- 0.028 # Average inflation of direct construction cost
