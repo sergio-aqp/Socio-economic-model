@@ -823,8 +823,11 @@ for (k in 0:(nr_yrs - 1)){
     # Assign a category per each row
     for (m in 1:nrow(my_ss)){
       # Income
-      opts <- inc_tpms[[l]][inc_tpms[[l]]$state0 == my_ss[m,][[inc_cat0]],]$state1
-      probs <- inc_tpms[[l]][inc_tpms[[l]]$state0 == my_ss[m,][[inc_cat0]],]$probs
+      # v2: compare categories as character; comparing factors fails when the
+      # two factors' level sets differ (e.g. a category unobserved in 2016)
+      this_row <- as.character(inc_tpms[[l]]$state0) == as.character(my_ss[m,][[inc_cat0]])
+      opts <- inc_tpms[[l]][this_row,]$state1
+      probs <- inc_tpms[[l]][this_row,]$probs
       
       my_cat <- sample(opts, 1, replace = T, prob = probs)
       my_ss[m,][[inc_cat1]] <- my_cat
